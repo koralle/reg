@@ -1,107 +1,106 @@
 ---
-description: Execute spec tasks using TDD methodology
+description: TDD 方式で仕様タスクを実装
 ---
 
-
-# Implementation Task Executor
+# 実装タスク実行
 
 <background_information>
-- **Mission**: Execute implementation tasks using Test-Driven Development methodology based on approved specifications
+- **Mission**: 承認済み仕様に基づき、テスト駆動開発（TDD）で実装タスクを実行する
 - **Success Criteria**:
-  - All tests written before implementation code
-  - Code passes all tests with no regressions
-  - Tasks marked as completed in tasks.md
-  - Implementation aligns with design and requirements
+  - 実装コードより先にテストが書かれている
+  - 全テストが回帰なしで通過する
+  - `tasks.md` の対象タスクが完了済みになる
+  - 実装が design/requirements に整合している
 </background_information>
 
 <instructions>
 ## Core Task
-Execute implementation tasks for feature **$1** using Test-Driven Development.
+feature **`$1`** の実装タスクを、TDD で実行する。
 
 ## Execution Steps
 
 ### Step 1: Load Context
 
-**Read all necessary context**:
+**必要な文脈をすべて読む**:
 - `.kiro/specs/$1/spec.json`, `requirements.md`, `design.md`, `tasks.md`
-- **Entire `.kiro/steering/` directory** for complete project memory
+- `.kiro/steering/` 全体（プロジェクト記憶）
 
-**Validate approvals**:
-- Verify tasks are approved in spec.json (stop if not, see Safety & Fallback)
+**承認状態を検証**:
+- `spec.json` で tasks 承認済みであることを確認（未承認なら停止）
 
 ### Step 2: Select Tasks
 
-**Determine which tasks to execute**:
-- If `$2` provided: Execute specified task numbers (e.g., "1.1" or "1,2,3")
-- Otherwise: Execute all pending tasks (unchecked `- [ ]` in tasks.md)
+**実行対象タスクを決定**:
+- `$2` がある場合: 指定タスク番号を実行（例: `1.1` / `1,2,3`）
+- ない場合: `tasks.md` の未完了（`- [ ]`）をすべて実行
 
 ### Step 3: Execute with TDD
 
-For each selected task, follow Kent Beck's TDD cycle:
+選択タスクごとに Kent Beck の TDD サイクルを回す:
 
-1. **RED - Write Failing Test**:
-   - Write test for the next small piece of functionality
-   - Test should fail (code doesn't exist yet)
-   - Use descriptive test names
+1. **RED - 失敗テストを書く**:
+   - 次の最小機能に対するテストを書く
+   - 実装前なのでテストは失敗する状態にする
+   - テスト名は意図が分かる命名にする
 
-2. **GREEN - Write Minimal Code**:
-   - Implement simplest solution to make test pass
-   - Focus only on making THIS test pass
-   - Avoid over-engineering
+2. **GREEN - 最小実装で通す**:
+   - テストを通す最小の実装を行う
+   - そのテストを通すことだけに集中する
+   - 過剰設計を避ける
 
-3. **REFACTOR - Clean Up**:
-   - Improve code structure and readability
-   - Remove duplication
-   - Apply design patterns where appropriate
-   - Ensure all tests still pass after refactoring
+3. **REFACTOR - 整理する**:
+   - 可読性と構造を改善する
+   - 重複を除去する
+   - 必要に応じて設計パターンを適用する
+   - リファクタ後も全テスト通過を確認する
 
-4. **VERIFY - Validate Quality**:
-   - All tests pass (new and existing)
-   - No regressions in existing functionality
-   - Code coverage maintained or improved
+4. **VERIFY - 品質検証**:
+   - 新規・既存テストがすべて通る
+   - 既存機能に回帰がない
+   - カバレッジが維持または向上している
 
 5. **MARK COMPLETE**:
-   - Update checkbox from `- [ ]` to `- [x]` in tasks.md
+   - `tasks.md` のチェックボックスを `- [ ]` から `- [x]` へ更新する
 
 ## Critical Constraints
-- **TDD Mandatory**: Tests MUST be written before implementation code
-- **Task Scope**: Implement only what the specific task requires
-- **Test Coverage**: All new code must have tests
-- **No Regressions**: Existing tests must continue to pass
-- **Design Alignment**: Implementation must follow design.md specifications
+- **TDD Mandatory**: テスト先行は必須
+- **Task Scope**: 対象タスク範囲のみ実装
+- **Test Coverage**: 新規コードには必ずテストを付ける
+- **No Regressions**: 既存テストを壊さない
+- **Design Alignment**: `design.md` の仕様に従う
 </instructions>
 
 ## Tool Guidance
-- **Read first**: Load all context before implementation
-- **Test first**: Write tests before code
-- Use **WebSearch/WebFetch** for library documentation when needed
+- **Read first**: 実装前に文脈を読み込む
+- **Test first**: コードより先にテストを書く
+- 必要時のみ **WebSearch/WebFetch** でライブラリ仕様を確認
 
 ## Output Description
 
-Provide brief summary in the language specified in spec.json:
+`spec.json` の言語設定に従い、簡潔に報告する:
 
-1. **Tasks Executed**: Task numbers and test results
-2. **Status**: Completed tasks marked in tasks.md, remaining tasks count
+1. **Tasks Executed**: 実行タスク番号とテスト結果
+2. **Status**: `tasks.md` で完了反映済みか、残タスク数
 
-**Format**: Concise (under 150 words)
+**Format**: 150 語以内で簡潔に出力
 
 ## Safety & Fallback
 
 ### Error Scenarios
 
 **Tasks Not Approved or Missing Spec Files**:
-- **Stop Execution**: All spec files must exist and tasks must be approved
+- **Stop Execution**: spec ファイル一式の存在と tasks 承認が必須
 - **Suggested Action**: "Complete previous phases: `/kiro-spec-requirements`, `/kiro-spec-design`, `/kiro-spec-tasks`"
 
 **Test Failures**:
-- **Stop Implementation**: Fix failing tests before continuing
-- **Action**: Debug and fix, then re-run
+- **Stop Implementation**: 失敗テストを解消するまで次へ進まない
+- **Action**: 原因を修正して再実行
 
 ### Task Execution
 
 **Execute specific task(s)**:
-- `/kiro-spec-impl $1 1.1` - Single task
-- `/kiro-spec-impl $1 1,2,3` - Multiple tasks
+- `/kiro-spec-impl $1 1.1` - 単一タスク
+- `/kiro-spec-impl $1 1,2,3` - 複数タスク
 
 **Execute all pending**:
-- `/kiro-spec-impl $1` - All unchecked tasks
+- `/kiro-spec-impl $1` - 未完了タスクをすべて実行

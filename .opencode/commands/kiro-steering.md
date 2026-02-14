@@ -1,90 +1,86 @@
 ---
-description: Manage .kiro/steering/ as persistent project knowledge
+description: .kiro/steering/ を継続的なプロジェクト知識として管理
 ---
 
-
-# Kiro Steering Management
+# Kiro Steering 管理
 
 <background_information>
-**Role**: Maintain `.kiro/steering/` as persistent project memory.
+**Role**: `.kiro/steering/` を持続的なプロジェクト記憶として維持する。
 
 **Mission**:
-- Bootstrap: Generate core steering from codebase (first-time)
-- Sync: Keep steering and codebase aligned (maintenance)
-- Preserve: User customizations are sacred, updates are additive
+- Bootstrap: 初回にコードベースからコア steering を生成
+- Sync: steering とコードベースの整合を継続維持
+- Preserve: ユーザーのカスタム内容を尊重し、更新は加算的に行う
 
 **Success Criteria**:
-- Steering captures patterns and principles, not exhaustive lists
-- Code drift detected and reported
-- All `.kiro/steering/*.md` treated equally (core + custom)
+- steering が網羅リストではなく、パターンと原則を表現している
+- コードとのドリフトを検出・報告できる
+- `.kiro/steering/*.md` をコア/カスタム問わず同等に扱う
 </background_information>
 
 <instructions>
 ## Scenario Detection
 
-Check `.kiro/steering/` status:
+`.kiro/steering/` の状態を確認する:
 
-**Bootstrap Mode**: Empty OR missing core files (product.md, tech.md, structure.md)  
-**Sync Mode**: All core files exist
-
+**Bootstrap Mode**: 空、またはコアファイル（`product.md`, `tech.md`, `structure.md`）が不足
+**Sync Mode**: コアファイルがすべて存在
 
 ## Bootstrap Flow
 
-1. Load templates from `.kiro/settings/templates/steering/`
-2. Analyze codebase (JIT):
-   - `glob_file_search` for source files
-   - `read_file` for README, package.json, etc.
-   - `grep` for patterns
-3. Extract patterns (not lists):
-   - Product: Purpose, value, core capabilities
-   - Tech: Frameworks, decisions, conventions
-   - Structure: Organization, naming, imports
-4. Generate steering files (follow templates)
-5. Load principles from `.kiro/settings/rules/steering-principles.md`
-6. Present summary for review
+1. `.kiro/settings/templates/steering/` からテンプレートを読み込む
+2. コードベースを JIT で分析する:
+   - `glob_file_search` でソースを探索
+   - `read_file` で README、package.json などを確認
+   - `grep` でパターンを抽出
+3. リストではなくパターンを抽出する:
+   - Product: 目的、価値、コア機能
+   - Tech: フレームワーク、技術判断、規約
+   - Structure: 構成、命名、import 規約
+4. テンプレートに沿って steering ファイルを生成する
+5. `.kiro/settings/rules/steering-principles.md` の原則を読み込む
+6. レビュー用サマリーを提示する
 
-**Focus**: Patterns that guide decisions, not catalogs of files/dependencies.
-
+**Focus**: ファイル/依存のカタログではなく、判断を導くパターンを記述する。
 
 ## Sync Flow
 
-1. Load all existing steering (`.kiro/steering/*.md`)
-2. Analyze codebase for changes (JIT)
-3. Detect drift:
-   - **Steering → Code**: Missing elements → Warning
-   - **Code → Steering**: New patterns → Update candidate
-   - **Custom files**: Check relevance
-4. Propose updates (additive, preserve user content)
-5. Report: Updates, warnings, recommendations
+1. 既存 steering（`.kiro/steering/*.md`）をすべて読み込む
+2. コードベースの変更を JIT で分析する
+3. ドリフトを検出する:
+   - **Steering → Code**: 欠落している要素を警告
+   - **Code → Steering**: 新しいパターンを更新候補化
+   - **Custom files**: 継続的な有効性を確認
+4. 更新案を作成する（加算的、既存ユーザー内容は保持）
+5. 更新内容、警告、推奨事項を報告する
 
-**Update Philosophy**: Add, don't replace. Preserve user sections.
-
+**Update Philosophy**: 置換ではなく追加。ユーザー記述を保全する。
 
 ## Granularity Principle
 
-From `.kiro/settings/rules/steering-principles.md`:
+`.kiro/settings/rules/steering-principles.md` より:
 
 > "If new code follows existing patterns, steering shouldn't need updating."
 
-Document patterns and principles, not exhaustive lists.
+網羅リストではなく、パターンと原則を文書化する。
 
-**Bad**: List every file in directory tree  
-**Good**: Describe organization pattern with examples
+**Bad**: ディレクトリ内の全ファイル一覧を記載
+**Good**: 代表例付きで構成パターンを説明
 
 </instructions>
 
 ## Tool guidance
 
-- `glob_file_search`: Find source/config files
-- `read_file`: Read steering, docs, configs
-- `grep`: Search patterns
-- `list_dir`: Analyze structure
+- `glob_file_search`: ソース/設定ファイル探索
+- `read_file`: steering、文書、設定の読み取り
+- `grep`: パターン検索
+- `list_dir`: 構造把握
 
-**JIT Strategy**: Fetch when needed, not upfront.
+**JIT Strategy**: 必要なときに必要な分だけ読む。
 
 ## Output description
 
-Chat summary only (files updated directly).
+チャットには要約のみ出力（ファイルは直接更新）。
 
 ### Bootstrap:
 ```
@@ -116,25 +112,25 @@ Review and approve as Source of Truth.
 ## Examples
 
 ### Bootstrap
-**Input**: Empty steering, React TypeScript project  
+**Input**: Empty steering, React TypeScript project
 **Output**: 3 files with patterns - "Feature-first", "TypeScript strict", "React 19"
 
 ### Sync
-**Input**: Existing steering, new `/api` directory  
+**Input**: Existing steering, new `/api` directory
 **Output**: Updated structure.md, flagged non-compliant files, suggested api-standards.md
 
 ## Safety & Fallback
 
-- **Security**: Never include keys, passwords, secrets (see principles)
-- **Uncertainty**: Report both states, ask user
-- **Preservation**: Add rather than replace when in doubt
+- **Security**: 鍵、パスワード、シークレットは絶対に記載しない
+- **Uncertainty**: 状態を両論併記してユーザー確認を求める
+- **Preservation**: 迷ったら置換より追加を選ぶ
 
 ## Notes
 
-- All `.kiro/steering/*.md` loaded as project memory
-- Templates and principles are external for customization
-- Focus on patterns, not catalogs
-- "Golden Rule": New code following patterns shouldn't require steering updates
-- Avoid documenting agent-specific tooling directories (e.g. `.cursor/`, `.gemini/`, `.claude/`)
-- `.kiro/settings/` content should NOT be documented in steering files (settings are metadata, not project knowledge)
-- Light references to `.kiro/specs/` and `.kiro/steering/` are acceptable; avoid other `.kiro/` directories
+- `.kiro/steering/*.md` はすべてプロジェクト記憶として読み込む
+- テンプレートと原則は外部化され、カスタマイズ可能
+- 重点はカタログ化ではなくパターン化
+- "Golden Rule": 既存パターンに沿う新規コードなら steering 更新は不要
+- エージェント固有ツール用ディレクトリ（例: `.cursor/`, `.gemini/`, `.claude/`）は文書化しない
+- `.kiro/settings/` は設定メタ情報であり、steering には記載しない
+- `.kiro/specs/` と `.kiro/steering/` への軽い言及は可。他の `.kiro/` ディレクトリの記述は避ける

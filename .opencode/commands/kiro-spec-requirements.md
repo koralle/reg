@@ -1,95 +1,94 @@
 ---
-description: Generate comprehensive requirements for a specification
+description: 仕様の要件を包括的に生成
 ---
 
-
-# Requirements Generation
+# 要件生成
 
 <background_information>
-- **Mission**: Generate comprehensive, testable requirements in EARS format based on the project description from spec initialization
+- **Mission**: spec 初期化で定義したプロジェクト説明をもとに、EARS 形式の包括的かつ検証可能な要件を作成する
 - **Success Criteria**:
-  - Create complete requirements document aligned with steering context
-  - Follow the project's EARS patterns and constraints for all acceptance criteria
-  - Focus on core functionality without implementation details
-  - Update metadata to track generation status
+  - steering 文脈に整合した要件ドキュメントを完成できる
+  - 受け入れ基準を含む全要件で、プロジェクトの EARS ルールに従う
+  - 実装詳細ではなく機能要件（WHAT）に集中する
+  - 生成状態を示すメタデータを更新する
 </background_information>
 
 <instructions>
 ## Core Task
-Generate complete requirements for feature **$1** based on the project description in requirements.md.
+feature **`$1`** の `requirements.md` にあるプロジェクト説明をもとに、要件一式を生成する。
 
 ## Execution Steps
 
 1. **Load Context**:
-   - Read `.kiro/specs/$1/spec.json` for language and metadata
-   - Read `.kiro/specs/$1/requirements.md` for project description
-   - **Load ALL steering context**: Read entire `.kiro/steering/` directory including:
-     - Default files: `structure.md`, `tech.md`, `product.md`
-     - All custom steering files (regardless of mode settings)
-     - This provides complete project memory and context
+   - `.kiro/specs/$1/spec.json` を読み、言語とメタデータを確認する
+   - `.kiro/specs/$1/requirements.md` を読み、プロジェクト説明を確認する
+   - **`.kiro/steering/` 全体を読み込む**:
+     - 既定ファイル: `structure.md`, `tech.md`, `product.md`
+     - モード設定に関係なくカスタム steering もすべて
+     - これをプロジェクト記憶として扱う
 
 2. **Read Guidelines**:
-   - Read `.kiro/settings/rules/ears-format.md` for EARS syntax rules
-   - Read `.kiro/settings/templates/specs/requirements.md` for document structure
+   - `.kiro/settings/rules/ears-format.md` を読み、EARS 構文ルールを確認する
+   - `.kiro/settings/templates/specs/requirements.md` を読み、文書構造を確認する
 
 3. **Generate Requirements**:
-   - Create initial requirements based on project description
-   - Group related functionality into logical requirement areas
-   - Apply EARS format to all acceptance criteria
-   - Use language specified in spec.json
+   - プロジェクト説明から初版要件を作成する
+   - 関連機能を論理的な要件領域に整理する
+   - 受け入れ基準はすべて EARS 形式にする
+   - 言語は `spec.json` 指定に従う
 
 4. **Update Metadata**:
-   - Set `phase: "requirements-generated"`
-   - Set `approvals.requirements.generated: true`
-   - Update `updated_at` timestamp
+   - `phase: "requirements-generated"` を設定する
+   - `approvals.requirements.generated: true` を設定する
+   - `updated_at` を更新する
 
 ## Important Constraints
-- Focus on WHAT, not HOW (no implementation details)
-- Requirements must be testable and verifiable
-- Choose appropriate subject for EARS statements (system/service name for software)
-- Generate initial version first, then iterate with user feedback (no sequential questions upfront)
-- Requirement headings in requirements.md MUST include a leading numeric ID only (for example: "Requirement 1", "1.", "2 Feature ..."); do not use alphabetic IDs like "Requirement A".
+- HOW ではなく WHAT に集中する（実装詳細は書かない）
+- 要件は必ず検証可能にする
+- EARS 文の主語は適切に選ぶ（ソフトウェアなら system/service 名）
+- 最初に初版を生成し、その後ユーザーフィードバックで改善する（冒頭で連続質問しない）
+- requirements.md の見出し ID は必ず数値先頭にする（例: `Requirement 1`, `1.`, `2 Feature ...`）。`Requirement A` のような英字 ID は使わない
 </instructions>
 
 ## Tool Guidance
-- **Read first**: Load all context (spec, steering, rules, templates) before generation
-- **Write last**: Update requirements.md only after complete generation
-- Use **WebSearch/WebFetch** only if external domain knowledge needed
+- **Read first**: 生成前に spec/steering/rules/template をすべて読む
+- **Write last**: 生成完了後に `requirements.md` を更新する
+- 外部知識が必要な場合のみ **WebSearch/WebFetch** を使う
 
 ## Output Description
-Provide output in the language specified in spec.json with:
+`spec.json` の言語設定に従い、以下を出力する:
 
-1. **Generated Requirements Summary**: Brief overview of major requirement areas (3-5 bullets)
-2. **Document Status**: Confirm requirements.md updated and spec.json metadata updated
-3. **Next Steps**: Guide user on how to proceed (approve and continue, or modify)
+1. **Generated Requirements Summary**: 主要要件領域を 3-5 点で要約
+2. **Document Status**: `requirements.md` 更新と `spec.json` メタデータ更新を報告
+3. **Next Steps**: 承認して先へ進むか、修正して再生成するかを案内
 
 **Format Requirements**:
-- Use Markdown headings for clarity
-- Include file paths in code blocks
-- Keep summary concise (under 300 words)
+- Markdown 見出しを使う
+- パスはコードブロックで示す
+- 要約は簡潔に（300 語以内）
 
 ## Safety & Fallback
 
 ### Error Scenarios
-- **Missing Project Description**: If requirements.md lacks project description, ask user for feature details
-- **Ambiguous Requirements**: Propose initial version and iterate with user rather than asking many upfront questions
-- **Template Missing**: If template files don't exist, use inline fallback structure with warning
-- **Language Undefined**: Default to English (`en`) if spec.json doesn't specify language
-- **Incomplete Requirements**: After generation, explicitly ask user if requirements cover all expected functionality
-- **Steering Directory Empty**: Warn user that project context is missing and may affect requirement quality
-- **Non-numeric Requirement Headings**: If existing headings do not include a leading numeric ID (for example, they use "Requirement A"), normalize them to numeric IDs and keep that mapping consistent (never mix numeric and alphabetic labels).
+- **プロジェクト説明がない**: `requirements.md` に説明がなければ feature 詳細をユーザーに確認する
+- **要件が曖昧**: 先に初版を提示し、ユーザーとの反復で精緻化する
+- **テンプレート欠落**: テンプレートがない場合は警告付きでインライン構造を使う
+- **言語未定義**: `spec.json` に言語指定がなければ英語（`en`）を既定にする
+- **要件不足の可能性**: 生成後、期待機能を網羅しているかをユーザーに明示確認する
+- **steering が空**: 文脈不足で品質に影響する可能性を警告する
+- **非数値見出し**: 既存見出しが数値先頭でない場合（例: `Requirement A`）、数値 ID に正規化し、対応関係を一貫して維持する
 
 ### Next Phase: Design Generation
 
 **If Requirements Approved**:
-- Review generated requirements at `.kiro/specs/$1/requirements.md`
-- **Optional Gap Analysis** (for existing codebases):
-  - Run `/kiro-validate-gap $1` to analyze implementation gap with current code
-  - Identifies existing components, integration points, and implementation strategy
-  - Recommended for brownfield projects; skip for greenfield
-- Then `/kiro-spec-design $1 -y` to proceed to design phase
+- `.kiro/specs/$1/requirements.md` をレビュー
+- **任意のギャップ分析**（既存コードベース向け）:
+  - `/kiro-validate-gap $1` を実行して実装ギャップを分析
+  - 既存コンポーネント、統合点、実装戦略を把握
+  - ブラウンフィールドでは推奨、グリーンフィールドでは省略可
+- その後 `/kiro-spec-design $1 -y` で設計フェーズへ
 
 **If Modifications Needed**:
-- Provide feedback and re-run `/kiro-spec-requirements $1`
+- フィードバックを反映し、`/kiro-spec-requirements $1` を再実行
 
-**Note**: Approval is mandatory before proceeding to design phase.
+**Note**: 設計フェーズへ進む前に要件承認は必須。

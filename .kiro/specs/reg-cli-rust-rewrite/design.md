@@ -172,7 +172,7 @@ stateDiagram-v2
 |-----------|--------------|--------|--------------|--------------------------|-----------|
 | CliParser | CLI | 入力を型付きコマンドに正規化 | 1.1, 1.3, 2.4, 6.4 | bpaf P0 | Service |
 | ExecutionPlanner | Application | 実行モード選択と前提条件の検証 | 1.1, 4.2, 4.3 | CliParser P0 | Service State |
-| InputCatalogService | Infra | ディレクトリ走査とペア抽出 | 1.1, 1.3 | walkdir P0 | Service |
+| InputCatalogService | Infra | ディレクトリ走査と比較カタログ生成 | 1.1, 1.3, 3.1, 5.3 | walkdir P0 | Service |
 | ComparisonOrchestrator | Application | 並列比較の制御 | 1.2, 6.1, 6.2 | rayon P0, ImageComparator P0 | Service |
 | ImageComparator | Domain | 閾値適用と差分判定 | 2.1, 2.2, 2.3 | blazediff P0 | Service |
 | ResultAggregator | Domain | 分類集約と順序正規化 | 1.4, 3.1, 5.4, 6.3 | ComparisonOrchestrator P0 | Service State |
@@ -286,6 +286,42 @@ pub trait ReportOnlyUseCase {
 }
 ```
 
+### Catalog Contract
+
+#### InputCatalogService
+
+| Field | Detail |
+|-------|--------|
+| Intent | 比較対象を `Paired` / `NewOnly` / `DeletedOnly` に分類したカタログを生成する |
+| Requirements | 1.1, 1.3, 3.1, 5.3 |
+
+**Dependencies**
+- External: `walkdir` — 入力ディレクトリの走査 (P0)
+
+**Contracts**: Service [x] / API [ ] / Event [ ] / Batch [ ] / State [ ]
+
+##### Service Interface
+```rust
+pub enum CatalogEntryKind {
+    Paired,
+    NewOnly,
+    DeletedOnly,
+}
+
+pub struct CatalogEntry {
+    pub relative_path: std::path::PathBuf,
+    pub kind: CatalogEntryKind,
+    pub actual_path: Option<std::path::PathBuf>,
+    pub expected_path: Option<std::path::PathBuf>,
+}
+
+pub trait InputCatalogService {
+    fn collect(input: CompareInput) -> Result<Vec<CatalogEntry>, CatalogError>;
+}
+```
+- Invariants: `Paired` は `actual_path` と `expected_path` の両方を持つ。
+- Invariants: `NewOnly` は `actual_path` のみ、`DeletedOnly` は `expected_path` のみを持つ。
+
 ### Domain Layer
 
 #### ImageComparator
@@ -341,6 +377,18 @@ pub trait ExitCodeService {
 }
 ```
 
+##### Exit Code Mapping
+| Condition | exit_code | reason_code | Traceability |
+|-----------|-----------|-------------|--------------|
+| 正常完了 | 0 | `OK` | 5.1, 5.2 |
+| 差分検出かつ `ignore-change=false` | 10 | `DIFF_DETECTED` | 5.1 |
+| `extended-errors=true` かつ `new/deleted` 検出 | 11 | `EXTENDED_DIFF_DETECTED` | 5.3 |
+| CLI 入力不正 | 20 | `INVALID_INPUT` | 1.3, 2.4 |
+| レポート出力失敗 | 30 | `REPORT_WRITE_FAILED` | 3.4 |
+| 実行時システムエラー | 40 | `RUNTIME_ERROR` | 5.4 |
+
+`ProcessExit` は `exit_code` と `reason_code` を必ず同時に返し、標準出力サマリと JSON の両方で同一値を使用する。
+
 ### Infrastructure Layer
 
 #### JsonReportWriter
@@ -391,12 +439,21 @@ pub trait HtmlReportContract {
   - 集約後の分類件数の合計は入力件数と一致する。
 
 ### Logical Data Model
+- `RunResultEnvelope`
+  - `exit_code: i32`
+  - `reason_code: ReasonCode`
+  - `summary: RunSummary`
 - `RunSummary`
   - `passed_items: Vec<PathBuf>`
   - `failed_items: Vec<PathBuf>`
   - `new_items: Vec<PathBuf>`
   - `deleted_items: Vec<PathBuf>`
   - `errors: Vec<ItemError>`
+- `CatalogEntry`
+  - `relative_path: PathBuf`
+  - `kind: CatalogEntryKind` (`Paired` / `NewOnly` / `DeletedOnly`)
+  - `actual_path: Option<PathBuf>`
+  - `expected_path: Option<PathBuf>`
 - `ThresholdPolicy`
   - `matching_threshold: f32`
   - `threshold_rate: Option<f32>`
@@ -405,6 +462,8 @@ pub trait HtmlReportContract {
 ### Data Contracts & Integration
 - JSON 出力は型付き `JsonReportModel` で生成し、項目名を固定化する。
 - from json モードは同一 `JsonReportModel` を入力契約として利用する。
+- `CatalogEntryKind` と結果分類の対応は固定する（`Paired`→`passed/failed`, `NewOnly`→`new`, `DeletedOnly`→`deleted`）。
+- `JsonReportModel` は `exit_code` と `reason_code` を必須項目として持つ。
 
 ## Error Handling
 
@@ -412,6 +471,7 @@ pub trait HtmlReportContract {
 - Fail Fast: CLI 入力、パスの存在、閾値範囲を実行前に検証する。
 - Deterministic Output: エラーが発生しても、分類済み情報を可能な範囲で保持する。
 - Domain Error Types: `CliInputError`, `CompareError`, `ReportError`, `PlanError` を境界別に維持する。
+- Error Boundary Rule: ドメイン層とアプリケーション層は型付きエラーを維持し、`main.rs` の境界でのみ `eyre::Report` に変換する。
 - Report Policy: アプリケーション境界では `eyre::Result` を採用し、`WrapErr` で文脈情報を付与する。
 - Handler Policy: エントリポイントで `color_eyre::install()` を初期化し、開発時の可読性と障害解析性を高める。
 

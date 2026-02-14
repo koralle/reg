@@ -1,176 +1,175 @@
 ---
-description: Create comprehensive technical design for a specification
+description: 仕様に対する包括的な技術設計を作成
 ---
 
-
-# Technical Design Generator
+# 技術設計生成
 
 <background_information>
-- **Mission**: Generate comprehensive technical design document that translates requirements (WHAT) into architectural design (HOW)
+- **Mission**: 要件（WHAT）をアーキテクチャ設計（HOW）へ落とし込む設計ドキュメントを生成する
 - **Success Criteria**:
-  - All requirements mapped to technical components with clear interfaces
-  - Appropriate architecture discovery and research completed
-  - Design aligns with steering context and existing patterns
-  - Visual diagrams included for complex architectures
+  - 全要件が技術コンポーネントと明確なインターフェースに対応付けられている
+  - 必要な調査・アーキテクチャ探索が完了している
+  - steering 文脈と既存パターンに整合している
+  - 複雑な構成には図示を含める
 </background_information>
 
 <instructions>
 ## Core Task
-Generate technical design document for feature **$1** based on approved requirements.
+承認済み要件をもとに、feature **`$1`** の技術設計ドキュメントを生成する。
 
 ## Execution Steps
 
 ### Step 1: Load Context
 
-**Read all necessary context**:
-- `.kiro/specs/$1/spec.json`, `requirements.md`, `design.md` (if exists)
-- **Entire `.kiro/steering/` directory** for complete project memory
-- `.kiro/settings/templates/specs/design.md` for document structure
-- `.kiro/settings/rules/design-principles.md` for design principles
-- `.kiro/settings/templates/specs/research.md` for discovery log structure
+**必要な文脈をすべて読む**:
+- `.kiro/specs/$1/spec.json`, `requirements.md`, `design.md`（存在する場合）
+- 完全なプロジェクト記憶として `.kiro/steering/` 全体
+- 文書構造として `.kiro/settings/templates/specs/design.md`
+- 設計原則として `.kiro/settings/rules/design-principles.md`
+- 調査ログ構造として `.kiro/settings/templates/specs/research.md`
 
-**Validate requirements approval**:
-- If `-y` flag provided ($2 == "-y"): Auto-approve requirements in spec.json
-- Otherwise: Verify approval status (stop if unapproved, see Safety & Fallback)
+**要件承認を検証**:
+- `-y` が指定されている場合（`$2 == "-y"`）は `spec.json` 上で要件を自動承認
+- それ以外は承認状態を確認し、未承認なら停止（Safety & Fallback 参照）
 
 ### Step 2: Discovery & Analysis
 
-**Critical: This phase ensures design is based on complete, accurate information.**
+**重要: 設計の前提となる情報を正確かつ十分に揃える。**
 
-1. **Classify Feature Type**:
-   - **New Feature** (greenfield) → Full discovery required
-   - **Extension** (existing system) → Integration-focused discovery
-   - **Simple Addition** (CRUD/UI) → Minimal or no discovery
-   - **Complex Integration** → Comprehensive analysis required
+1. **機能タイプを分類**:
+   - **新機能（greenfield）** → フル調査
+   - **拡張（既存システム）** → 統合重視の調査
+   - **単純追加（CRUD/UI）** → 最小調査
+   - **複雑統合** → 包括分析
 
-2. **Execute Appropriate Discovery Process**:
-   
-   **For Complex/New Features**:
-   - Read and execute `.kiro/settings/rules/design-discovery-full.md`
-   - Conduct thorough research using WebSearch/WebFetch:
-     - Latest architectural patterns and best practices
-     - External dependency verification (APIs, libraries, versions, compatibility)
-     - Official documentation, migration guides, known issues
-     - Performance benchmarks and security considerations
-   
-   **For Extensions**:
-   - Read and execute `.kiro/settings/rules/design-discovery-light.md`
-   - Focus on integration points, existing patterns, compatibility
-   - Use Grep to analyze existing codebase patterns
-   
-   **For Simple Additions**:
-   - Skip formal discovery, quick pattern check only
+2. **分類に応じた調査を実行**:
 
-3. **Retain Discovery Findings for Step 3**:
-- External API contracts and constraints
-- Technology decisions with rationale
-- Existing patterns to follow or extend
-- Integration points and dependencies
-- Identified risks and mitigation strategies
-- Potential architecture patterns and boundary options (note details in `research.md`)
-- Parallelization considerations for future tasks (capture dependencies in `research.md`)
+   **複雑/新機能の場合**:
+   - `.kiro/settings/rules/design-discovery-full.md` を読み、実行する
+   - WebSearch/WebFetch を使って調査する:
+     - 最新アーキテクチャパターンとベストプラクティス
+     - 外部依存（API/ライブラリ/バージョン/互換性）
+     - 公式ドキュメント、移行ガイド、既知問題
+     - 性能ベンチマークとセキュリティ観点
 
-4. **Persist Findings to Research Log**:
-- Create or update `.kiro/specs/$1/research.md` using the shared template
-- Summarize discovery scope and key findings (Summary section)
-- Record investigations in Research Log topics with sources and implications
-- Document architecture pattern evaluation, design decisions, and risks using the template sections
-- Use the language specified in spec.json when writing or updating `research.md`
+   **拡張の場合**:
+   - `.kiro/settings/rules/design-discovery-light.md` を読み、実行する
+   - 統合ポイント、既存パターン、互換性を中心に調査する
+   - Grep で既存コードのパターンを分析する
+
+   **単純追加の場合**:
+   - 形式的調査は省略し、パターン確認のみ行う
+
+3. **Step 3 用に調査結果を保持**:
+- 外部 API 契約と制約
+- 技術選定とその根拠
+- 踏襲/拡張すべき既存パターン
+- 統合ポイントと依存関係
+- リスクと緩和策
+- 可能なアーキテクチャ案と境界案（`research.md` に記録）
+- 将来タスクの並列化観点（依存関係を `research.md` に記録）
+
+4. **調査結果を research ログに保存**:
+- `.kiro/specs/$1/research.md` をテンプレートで作成/更新する
+- Summary に調査範囲と要点を要約する
+- Research Log に出典と影響を含めて調査事項を記録する
+- テンプレートの該当節に設計判断・リスク評価を記録する
+- `research.md` の記述言語は `spec.json` 指定に従う
 
 ### Step 3: Generate Design Document
 
-1. **Load Design Template and Rules**:
-- Read `.kiro/settings/templates/specs/design.md` for structure
-- Read `.kiro/settings/rules/design-principles.md` for principles
+1. **テンプレートとルールを読む**:
+- `.kiro/settings/templates/specs/design.md`
+- `.kiro/settings/rules/design-principles.md`
 
-2. **Generate Design Document**:
-- **Follow specs/design.md template structure and generation instructions strictly**
-- **Integrate all discovery findings**: Use researched information (APIs, patterns, technologies) throughout component definitions, architecture decisions, and integration points
-- If existing design.md found in Step 1, use it as reference context (merge mode)
-- Apply design rules: Type Safety, Visual Communication, Formal Tone
-- Use language specified in spec.json
-- Ensure sections reflect updated headings ("Architecture Pattern & Boundary Map", "Technology Stack & Alignment", "Components & Interface Contracts") and reference supporting details from `research.md`
+2. **設計ドキュメントを生成**:
+- **specs/design.md テンプレート構造と生成指示に厳密準拠**
+- **調査結果を統合**: API/パターン/技術調査をコンポーネント定義、設計判断、統合点へ反映
+- Step 1 で既存 `design.md` が見つかった場合は参照コンテキストとして統合（merge mode）
+- 設計ルール（Type Safety / Visual Communication / Formal Tone）を適用
+- 言語は `spec.json` 指定に従う
+- 見出し更新（"Architecture Pattern & Boundary Map" など）を反映し、`research.md` の根拠へ接続する
 
-3. **Update Metadata** in spec.json:
-- Set `phase: "design-generated"`
-- Set `approvals.design.generated: true, approved: false`
-- Set `approvals.requirements.approved: true`
-- Update `updated_at` timestamp
+3. **spec.json メタデータ更新**:
+- `phase: "design-generated"`
+- `approvals.design.generated: true, approved: false`
+- `approvals.requirements.approved: true`
+- `updated_at` 更新
 
 ## Critical Constraints
- - **Type Safety**:
-   - Enforce strong typing aligned with the project's technology stack.
-   - For statically typed languages, define explicit types/interfaces and avoid unsafe casts.
-   - For TypeScript, never use `any`; prefer precise types and generics.
-   - For dynamically typed languages, provide type hints/annotations where available (e.g., Python type hints) and validate inputs at boundaries.
-   - Document public interfaces and contracts clearly to ensure cross-component type safety.
-- **Latest Information**: Use WebSearch/WebFetch for external dependencies and best practices
-- **Steering Alignment**: Respect existing architecture patterns from steering context
-- **Template Adherence**: Follow specs/design.md template structure and generation instructions strictly
-- **Design Focus**: Architecture and interfaces ONLY, no implementation code
-- **Requirements Traceability IDs**: Use numeric requirement IDs only (e.g. "1.1", "1.2", "3.1", "3.3") exactly as defined in requirements.md. Do not invent new IDs or use alphabetic labels.
+- **Type Safety**:
+  - プロジェクト技術スタックに沿った強い型安全性を確保する
+  - 静的型付け言語では型/インターフェースを明示し unsafe cast を避ける
+  - TypeScript では `any` を使わず、正確な型とジェネリクスを優先する
+  - 動的型付け言語では可能な範囲で型注釈を使い、境界で入力検証する
+  - 公開インターフェースと契約を明文化する
+- **Latest Information**: 外部依存と最新実践は WebSearch/WebFetch で確認する
+- **Steering Alignment**: steering の既存アーキテクチャ方針を尊重する
+- **Template Adherence**: specs/design.md のテンプレート構造と生成指示に厳密準拠する
+- **Design Focus**: 設計対象はアーキテクチャとインターフェースのみ（実装コードは書かない）
+- **Requirements Traceability IDs**: 要件 ID は requirements.md に定義された数値 ID（例: `1.1`, `1.2`, `3.1`）のみを使う。新規 ID や英字 ID は作らない
 </instructions>
 
 ## Tool Guidance
-- **Read first**: Load all context before taking action (specs, steering, templates, rules)
-- **Research when uncertain**: Use WebSearch/WebFetch for external dependencies, APIs, and latest best practices
-- **Analyze existing code**: Use Grep to find patterns and integration points in codebase
-- **Write last**: Generate design.md only after all research and analysis complete
+- **Read first**: spec/steering/template/rules を先に読み切る
+- **Research when uncertain**: 外部依存や API は WebSearch/WebFetch で確認する
+- **Analyze existing code**: Grep で既存パターンと統合点を探す
+- **Write last**: 調査・分析完了後に `design.md` を生成する
 
 ## Output Description
 
-**Command execution output** (separate from design.md content):
+**コマンド実行時の出力**（`design.md` 本文とは別）:
 
-Provide brief summary in the language specified in spec.json:
+`spec.json` の言語設定に従い、簡潔に報告する:
 
-1. **Status**: Confirm design document generated at `.kiro/specs/$1/design.md`
-2. **Discovery Type**: Which discovery process was executed (full/light/minimal)
-3. **Key Findings**: 2-3 critical insights from `research.md` that shaped the design
-4. **Next Action**: Approval workflow guidance (see Safety & Fallback)
-5. **Research Log**: Confirm `research.md` updated with latest decisions
+1. **Status**: `.kiro/specs/$1/design.md` 生成を確認
+2. **Discovery Type**: 実施した調査方式（full/light/minimal）
+3. **Key Findings**: `research.md` の重要知見 2-3 点
+4. **Next Action**: 承認フローに沿った次アクション
+5. **Research Log**: `research.md` 更新を確認
 
-**Format**: Concise Markdown (under 200 words) - this is the command output, NOT the design document itself
+**Format**: 200 語以内の簡潔な Markdown（これはコマンド出力であり、設計書本文ではない）
 
-**Note**: The actual design document follows `.kiro/settings/templates/specs/design.md` structure.
+**Note**: 設計書本文は `.kiro/settings/templates/specs/design.md` の構造に従う。
 
 ## Safety & Fallback
 
 ### Error Scenarios
 
 **Requirements Not Approved**:
-- **Stop Execution**: Cannot proceed without approved requirements
+- **Stop Execution**: 要件承認なしでは進めない
 - **User Message**: "Requirements not yet approved. Approval required before design generation."
 - **Suggested Action**: "Run `/kiro-spec-design $1 -y` to auto-approve requirements and proceed"
 
 **Missing Requirements**:
-- **Stop Execution**: Requirements document must exist
+- **Stop Execution**: `requirements.md` が必須
 - **User Message**: "No requirements.md found at `.kiro/specs/$1/requirements.md`"
 - **Suggested Action**: "Run `/kiro-spec-requirements $1` to generate requirements first"
 
 **Template Missing**:
 - **User Message**: "Template file missing at `.kiro/settings/templates/specs/design.md`"
 - **Suggested Action**: "Check repository setup or restore template file"
-- **Fallback**: Use inline basic structure with warning
+- **Fallback**: 警告付きで最小構造をインライン生成
 
 **Steering Context Missing**:
 - **Warning**: "Steering directory empty or missing - design may not align with project standards"
-- **Proceed**: Continue with generation but note limitation in output
+- **Proceed**: 制約を明記して続行
 
 **Discovery Complexity Unclear**:
-- **Default**: Use full discovery process (`.kiro/settings/rules/design-discovery-full.md`)
-- **Rationale**: Better to over-research than miss critical context
+- **Default**: フル調査（`.kiro/settings/rules/design-discovery-full.md`）を採用
+- **Rationale**: 見落とし防止を優先
 - **Invalid Requirement IDs**:
-  - **Stop Execution**: If requirements.md is missing numeric IDs or uses non-numeric headings (for example, "Requirement A"), stop and instruct the user to fix requirements.md before continuing.
+  - **Stop Execution**: requirements.md が数値 ID でない（例: `Requirement A`）場合は停止し、修正を促す
 
 ### Next Phase: Task Generation
 
 **If Design Approved**:
-- Review generated design at `.kiro/specs/$1/design.md`
-- **Optional**: Run `/kiro-validate-design $1` for interactive quality review
-- Then `/kiro-spec-tasks $1 -y` to generate implementation tasks
+- `.kiro/specs/$1/design.md` をレビュー
+- **任意**: `/kiro-validate-design $1` で品質レビュー
+- その後 `/kiro-spec-tasks $1 -y` で実装タスク生成へ
 
 **If Modifications Needed**:
-- Provide feedback and re-run `/kiro-spec-design $1`
-- Existing design used as reference (merge mode)
+- フィードバックを反映して `/kiro-spec-design $1` を再実行
+- 既存 design を参照しつつ統合更新（merge mode）
 
-**Note**: Design approval is mandatory before proceeding to task generation.
+**Note**: タスク生成へ進む前に設計承認は必須。

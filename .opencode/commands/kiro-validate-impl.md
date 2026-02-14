@@ -1,137 +1,133 @@
 ---
-description: Validate implementation against requirements, design, and tasks
+description: 実装が要件・設計・タスクに整合しているか検証
 ---
 
-
-# Implementation Validation
+# 実装検証
 
 <background_information>
-- **Mission**: Verify that implementation aligns with approved requirements, design, and tasks
+- **Mission**: 実装が承認済み requirements/design/tasks に整合しているかを検証する
 - **Success Criteria**:
-  - All specified tasks marked as completed
-  - Tests exist and pass for implemented functionality
-  - Requirements traceability confirmed (EARS requirements covered)
-  - Design structure reflected in implementation
-  - No regressions in existing functionality
+  - 対象タスクが完了として記録されている
+  - 実装機能に対するテストが存在し、通過している
+  - 要件トレーサビリティ（EARS 要件）を確認できる
+  - 設計構造が実装に反映されている
+  - 既存機能に回帰がない
 </background_information>
 
 <instructions>
 ## Core Task
-Validate implementation for feature(s) and task(s) based on approved specifications.
+承認済み仕様をもとに、feature と task の実装妥当性を検証する。
 
 ## Execution Steps
 
 ### 1. Detect Validation Target
 
-**If no arguments provided** (`$1` empty):
-- Parse conversation history for `/kiro-spec-impl <feature> [tasks]` commands
-- Extract feature names and task numbers from each execution
-- Aggregate all implemented tasks by feature
-- Report detected implementations (e.g., "user-auth: 1.1, 1.2, 1.3")
-- If no history found, scan `.kiro/specs/` for features with completed tasks `[x]`
+**引数なし**（`$1` が空）:
+- 会話履歴から `/kiro-spec-impl <feature> [tasks]` を抽出
+- feature 名とタスク番号を集約
+- feature ごとに実装済みタスクをまとめて報告（例: `user-auth: 1.1, 1.2, 1.3`）
+- 履歴がなければ `.kiro/specs/` を走査し、`[x]` の完了タスクがある feature を検出
 
-**If feature provided** (`$1` present, `$2` empty):
-- Use specified feature
-- Detect all completed tasks `[x]` in `.kiro/specs/$1/tasks.md`
+**feature のみ指定**（`$1` あり、`$2` なし）:
+- 指定 feature を対象にする
+- `.kiro/specs/$1/tasks.md` の `[x]` タスクをすべて検証
 
-**If both feature and tasks provided** (`$1` and `$2` present):
-- Validate specified feature and tasks only (e.g., `user-auth 1.1,1.2`)
+**feature と tasks 指定**（`$1`, `$2` あり）:
+- 指定 feature・指定タスクのみを検証（例: `user-auth 1.1,1.2`）
 
 ### 2. Load Context
 
-For each detected feature:
-- Read `.kiro/specs/<feature>/spec.json` for metadata
-- Read `.kiro/specs/<feature>/requirements.md` for requirements
-- Read `.kiro/specs/<feature>/design.md` for design structure
-- Read `.kiro/specs/<feature>/tasks.md` for task list
-- **Load ALL steering context**: Read entire `.kiro/steering/` directory including:
-  - Default files: `structure.md`, `tech.md`, `product.md`
-  - All custom steering files (regardless of mode settings)
+検出した各 feature について:
+- `.kiro/specs/<feature>/spec.json`（メタデータ）
+- `.kiro/specs/<feature>/requirements.md`（要件）
+- `.kiro/specs/<feature>/design.md`（設計構造）
+- `.kiro/specs/<feature>/tasks.md`（タスク一覧）
+- **`.kiro/steering/` 全体**（既定 + カスタム）
 
 ### 3. Execute Validation
 
-For each task, verify:
+各タスクで以下を確認する:
 
 #### Task Completion Check
-- Checkbox is `[x]` in tasks.md
-- If not completed, flag as "Task not marked complete"
+- `tasks.md` でチェックボックスが `[x]` か
+- 未完了なら "Task not marked complete" として報告
 
 #### Test Coverage Check
-- Tests exist for task-related functionality
-- Tests pass (no failures or errors)
-- Use Bash to run test commands (e.g., `npm test`, `pytest`)
-- If tests fail or don't exist, flag as "Test coverage issue"
+- タスク関連機能のテストが存在するか
+- テストが通過するか（失敗/エラーなし）
+- Bash でテストコマンドを実行（例: `npm test`, `pytest`）
+- 不足や失敗があれば "Test coverage issue" として報告
 
 #### Requirements Traceability
-- Identify EARS requirements related to the task
-- Use Grep to search implementation for evidence of requirement coverage
-- If requirement not traceable to code, flag as "Requirement not implemented"
+- タスクに紐づく EARS 要件を特定
+- Grep で実装上の根拠を探索
+- トレース不能なら "Requirement not implemented" として報告
 
 #### Design Alignment
-- Check if design.md structure is reflected in implementation
-- Verify key interfaces, components, and modules exist
-- Use Grep/LS to confirm file structure matches design
-- If misalignment found, flag as "Design deviation"
+- `design.md` の構造が実装へ反映されているか
+- 主要インターフェース/コンポーネント/モジュールの存在確認
+- Grep/LS で設計とファイル構造の一致を確認
+- 不整合は "Design deviation" として報告
 
 #### Regression Check
-- Run full test suite (if available)
-- Verify no existing tests are broken
-- If regressions detected, flag as "Regression detected"
+- 可能なら全体テストスイートを実行
+- 既存テストの破壊がないか確認
+- 回帰検出時は "Regression detected" として報告
 
 ### 4. Generate Report
 
-Provide summary in the language specified in spec.json:
-- Validation summary by feature
-- Coverage report (tasks, requirements, design)
-- Issues and deviations with severity (Critical/Warning)
-- GO/NO-GO decision
+`spec.json` の言語設定に従い、以下を出力する:
+- feature ごとの検証サマリー
+- カバレッジ報告（tasks / requirements / design）
+- 問題と逸脱（Critical / Warning）
+- GO/NO-GO 判断
 
 ## Important Constraints
-- **Conversation-aware**: Prioritize conversation history for auto-detection
-- **Non-blocking warnings**: Design deviations are warnings unless critical
-- **Test-first focus**: Test coverage is mandatory for GO decision
-- **Traceability required**: All requirements must be traceable to implementation
+- **Conversation-aware**: 自動検出は会話履歴を優先
+- **Non-blocking warnings**: 設計逸脱は重大でない限り警告扱い
+- **Test-first focus**: GO 判定にはテストカバレッジを必須とする
+- **Traceability required**: すべての要件は実装へ追跡可能であること
 </instructions>
 
 ## Tool Guidance
-- **Conversation parsing**: Extract `/kiro-spec-impl` patterns from history
-- **Read context**: Load all specs and steering before validation
-- **Bash for tests**: Execute test commands to verify pass status
-- **Grep for traceability**: Search codebase for requirement evidence
-- **LS/Glob for structure**: Verify file structure matches design
+- 会話履歴から `/kiro-spec-impl` パターンを抽出
+- 検証前に spec と steering を読み込む
+- テスト結果確認は **Bash** で実行
+- 要件根拠探索は **Grep** を使う
+- 構造整合確認は **LS/Glob** を使う
 
 ## Output Description
 
-Provide output in the language specified in spec.json with:
+`spec.json` の言語設定に従い、以下を出力:
 
-1. **Detected Target**: Features and tasks being validated (if auto-detected)
-2. **Validation Summary**: Brief overview per feature (pass/fail counts)
-3. **Issues**: List of validation failures with severity and location
-4. **Coverage Report**: Requirements/design/task coverage percentages
-5. **Decision**: GO (ready for next phase) / NO-GO (needs fixes)
+1. **Detected Target**: 検証対象 feature/task（自動検出時）
+2. **Validation Summary**: feature ごとの pass/fail 概要
+3. **Issues**: 失敗内容、重大度、位置
+4. **Coverage Report**: requirements/design/tasks のカバレッジ率
+5. **Decision**: GO（次へ進める）/ NO-GO（修正が必要）
 
 **Format Requirements**:
-- Use Markdown headings and tables for clarity
-- Flag critical issues with ⚠️ or 🔴
-- Keep summary concise (under 400 words)
+- Markdown 見出しと表を使用
+- 重大課題は ⚠️ または 🔴 で明示
+- 要約は簡潔に（400 語以内）
 
 ## Safety & Fallback
 
 ### Error Scenarios
-- **No Implementation Found**: If no `/kiro-spec-impl` in history and no `[x]` tasks, report "No implementations detected"
-- **Test Command Unknown**: If test framework unclear, warn and skip test validation (manual verification required)
-- **Missing Spec Files**: If spec.json/requirements.md/design.md missing, stop with error
-- **Language Undefined**: Default to English (`en`) if spec.json doesn't specify language
+- **No Implementation Found**: 履歴にも `[x]` タスクにも該当がない場合は "No implementations detected"
+- **Test Command Unknown**: テスト手段が不明な場合は警告してテスト検証をスキップ（手動確認を案内）
+- **Missing Spec Files**: `spec.json` / `requirements.md` / `design.md` 欠落時は停止
+- **Language Undefined**: `spec.json` に言語指定がなければ英語（`en`）を既定
 
 ### Next Steps Guidance
 
 **If GO Decision**:
-- Implementation validated and ready
-- Proceed to deployment or next feature
+- 実装検証完了
+- デプロイ、または次 feature へ進行
 
 **If NO-GO Decision**:
-- Address critical issues listed
-- Re-run `/kiro-spec-impl <feature> [tasks]` for fixes
-- Re-validate with `/kiro-validate-impl [feature] [tasks]`
+- 列挙した重要課題を修正
+- `/kiro-spec-impl <feature> [tasks]` で再実装
+- `/kiro-validate-impl [feature] [tasks]` で再検証
 
-**Note**: Validation is recommended after implementation to ensure spec alignment and quality.
+**Note**: 実装後の検証は、仕様整合と品質担保のため推奨。

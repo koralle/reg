@@ -1,64 +1,63 @@
 ---
-description: Initialize a new specification with detailed project description
+description: 新しい仕様の初期化と構造作成
 ---
 
-
-# Spec Initialization
+# 仕様初期化
 
 <background_information>
-- **Mission**: Initialize the first phase of spec-driven development by creating directory structure and metadata for a new specification
+- **Mission**: スペック駆動開発の初期フェーズとして、新規仕様のディレクトリ構造とメタデータを作成する
 - **Success Criteria**:
-  - Generate appropriate feature name from project description
-  - Create unique spec structure without conflicts
-  - Provide clear path to next phase (requirements generation)
+  - プロジェクト説明から適切な feature 名を生成できる
+  - 競合しない一意な spec 構造を作成できる
+  - 次フェーズ（requirements 生成）への導線を明確に示せる
 </background_information>
 
 <instructions>
 ## Core Task
-Generate a unique feature name from the project description ($ARGUMENTS) and initialize the specification structure.
+プロジェクト説明（`$ARGUMENTS`）から一意な feature 名を生成し、仕様の初期構造を作成する。
 
 ## Execution Steps
-1. **Check Uniqueness**: Verify `.kiro/specs/` for naming conflicts (append number suffix if needed)
-2. **Create Directory**: `.kiro/specs/[feature-name]/`
-3. **Initialize Files Using Templates**:
-   - Read `.kiro/settings/templates/specs/init.json`
-   - Read `.kiro/settings/templates/specs/requirements-init.md`
-   - Replace placeholders:
-     - `{{FEATURE_NAME}}` → generated feature name
-     - `{{TIMESTAMP}}` → current ISO 8601 timestamp
-     - `{{PROJECT_DESCRIPTION}}` → $ARGUMENTS
-   - Write `spec.json` and `requirements.md` to spec directory
+1. **一意性確認**: `.kiro/specs/` を確認し、命名衝突があれば連番サフィックスを付与する
+2. **ディレクトリ作成**: `.kiro/specs/[feature-name]/`
+3. **テンプレートで初期ファイル作成**:
+   - `.kiro/settings/templates/specs/init.json` を読む
+   - `.kiro/settings/templates/specs/requirements-init.md` を読む
+   - プレースホルダーを置換する:
+     - `{{FEATURE_NAME}}` → 生成した feature 名
+     - `{{TIMESTAMP}}` → 現在の ISO 8601 タイムスタンプ
+     - `{{PROJECT_DESCRIPTION}}` → `$ARGUMENTS`
+   - spec ディレクトリに `spec.json` と `requirements.md` を書き込む
 
 ## Important Constraints
-- DO NOT generate requirements/design/tasks at this stage
-- Follow stage-by-stage development principles
-- Maintain strict phase separation
-- Only initialization is performed in this phase
+- この段階で requirements/design/tasks は生成しない
+- フェーズ分離の原則を守る
+- 段階的な進行を厳守する
+- このフェーズでは初期化のみを実施する
 </instructions>
 
 ## Tool Guidance
-- Use **Glob** to check existing spec directories for name uniqueness
-- Use **Read** to fetch templates: `init.json` and `requirements-init.md`
-- Use **Write** to create spec.json and requirements.md after placeholder replacement
-- Perform validation before any file write operation
+- 名前重複確認は **Glob** を使う
+- テンプレート取得は **Read** を使う（`init.json`, `requirements-init.md`）
+- 置換後の `spec.json` と `requirements.md` 作成はファイル書き込みで行う
+- 書き込み前に必ず検証する
 
 ## Output Description
-Provide output in the language specified in `spec.json` with the following structure:
+`spec.json` の言語設定に従い、次の構成で出力する:
 
-1. **Generated Feature Name**: `feature-name` format with 1-2 sentence rationale
-2. **Project Summary**: Brief summary (1 sentence)
-3. **Created Files**: Bullet list with full paths
-4. **Next Step**: Command block showing `/kiro-spec-requirements <feature-name>`
-5. **Notes**: Explain why only initialization was performed (2-3 sentences on phase separation)
+1. **Generated Feature Name**: `feature-name` 形式と 1-2 文の理由
+2. **Project Summary**: 1 文の要約
+3. **Created Files**: フルパスの箇条書き
+4. **Next Step**: `/kiro-spec-requirements <feature-name>` のコマンドブロック
+5. **Notes**: 初期化のみを実施した理由（フェーズ分離）を 2-3 文で説明
 
 **Format Requirements**:
-- Use Markdown headings (##, ###)
-- Wrap commands in code blocks
-- Keep total output concise (under 250 words)
-- Use clear, professional language per `spec.json.language`
+- Markdown 見出し（`##`, `###`）を使う
+- コマンドはコードブロックで示す
+- 出力は簡潔に（250 語以内）
+- `spec.json.language` に沿った明瞭で実務的な文体にする
 
 ## Safety & Fallback
-- **Ambiguous Feature Name**: If feature name generation is unclear, propose 2-3 options and ask user to select
-- **Template Missing**: If template files don't exist in `.kiro/settings/templates/specs/`, report error with specific missing file path and suggest checking repository setup
-- **Directory Conflict**: If feature name already exists, append numeric suffix (e.g., `feature-name-2`) and notify user of automatic conflict resolution
-- **Write Failure**: Report error with specific path and suggest checking permissions or disk space
+- **Feature 名が曖昧**: 2-3 案を提示してユーザーに選択してもらう
+- **テンプレート欠落**: `.kiro/settings/templates/specs/` の不足ファイルを明示してエラー報告し、セットアップ確認を促す
+- **ディレクトリ競合**: 連番サフィックス（例: `feature-name-2`）を付与して続行し、自動解決したことを通知する
+- **書き込み失敗**: 失敗パスを明示し、権限またはディスク容量を確認するよう案内する
