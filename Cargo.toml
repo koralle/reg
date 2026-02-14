@@ -1,6 +1,16 @@
 [package]
 name = "reg"
 version = "0.1.0"
+authors = ["koralle"]
+license = "MIT"
+repository = "https://github.com/koralle/reg"
+homepage = "https://github.com/koralle/reg"
+readme = "README.md"
 edition = "2024"
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "reg"
+path = "src/main.rs"
 
 [dependencies]
