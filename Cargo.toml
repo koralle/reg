@@ -14,3 +14,22 @@ name = "reg"
 path = "src/main.rs"
 
 [dependencies]
+bpaf = "0.9"
+blazediff = "3.3"
+eyre = "0.6"
+color-eyre = "0.6"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+colored = "3"
+rayon = "1.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0"
+askama = "0.15"
+walkdir = "2.5"
+image = "0.25"
+thiserror = "2"
+
+[dev-dependencies]
+rstest = "0.25"
+insta = { version = "1.46", features = ["json"] }
+tempfile = "3"
