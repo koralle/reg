@@ -3,7 +3,7 @@ use reg::application::{
   UpdatePlan, UpdateUseCase,
 };
 use reg::cli::CliParser;
-use reg::domain::{ExitCodePolicy, ExitPolicy, ProcessExit, RunSummary};
+use reg::domain::{ExitCodePolicy, ProcessExit, RunSummary};
 use reg::infrastructure::{HtmlReportModel, HtmlReportWriter, JsonReportModel, JsonReportWriter};
 use std::process::ExitCode;
 
@@ -92,12 +92,9 @@ fn init_logging(log_level: &reg::cli::LogLevel) {
 
 fn execute_compare(plan: ComparePlan) -> color_eyre::Result<(RunSummary, ProcessExit)> {
   let use_case = CompareUseCase::new();
+  let exit_policy = plan.exit_policy.clone();
   let result = use_case.run(plan)?;
 
-  let exit_policy = ExitPolicy {
-    ignore_change: false,
-    extended_errors: false,
-  };
   let exit = ExitCodePolicy::evaluate(&result.summary, &exit_policy);
 
   Ok((result.summary, exit))

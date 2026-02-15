@@ -1,5 +1,5 @@
-use crate::cli::{CliCommand, ExecutionMode, ThresholdPolicyCli};
-use crate::domain::ThresholdPolicy;
+use crate::cli::{CliCommand, ExecutionMode, ExitPolicyCli, ThresholdPolicyCli};
+use crate::domain::{ExitPolicy, ThresholdPolicy};
 use std::path::PathBuf;
 
 /// 実行計画
@@ -19,6 +19,7 @@ pub struct ComparePlan {
   pub json_output: Option<PathBuf>,
   pub html_output: Option<PathBuf>,
   pub concurrency: usize,
+  pub exit_policy: ExitPolicy,
   pub threshold_policy: ThresholdPolicy,
 }
 
@@ -82,6 +83,7 @@ impl ExecutionPlanner {
     Self::validate_directories(&command.actual_dir, &command.expected_dir)?;
 
     let threshold_policy = Self::convert_threshold_policy(&command.threshold_policy)?;
+    let exit_policy = Self::convert_exit_policy(&command.exit_policy);
     let concurrency = command.concurrency.unwrap_or_else(|| {
       std::thread::available_parallelism()
         .map(|p| p.get())
@@ -95,6 +97,7 @@ impl ExecutionPlanner {
       json_output: command.json_output.clone(),
       html_output: command.html_output.clone(),
       concurrency,
+      exit_policy,
       threshold_policy,
     })
   }
@@ -155,6 +158,13 @@ impl ExecutionPlanner {
     )
     .map_err(|e| PlanError::ValidationFailed(e.to_string()))
   }
+
+  fn convert_exit_policy(cli: &ExitPolicyCli) -> ExitPolicy {
+    ExitPolicy {
+      ignore_change: cli.ignore_change,
+      extended_errors: cli.extended_errors,
+    }
+  }
 }
 
 #[cfg(test)]
@@ -162,6 +172,7 @@ mod tests {
   use super::*;
   use crate::cli::{CliCommand, ExecutionMode, ExitPolicyCli, LogLevel, ThresholdPolicyCli};
   use std::path::PathBuf;
+  use tempfile::tempdir;
 
   fn make_command_with_mode(mode: ExecutionMode) -> CliCommand {
     CliCommand {
@@ -184,5 +195,38 @@ mod tests {
     let command = make_command_with_mode(ExecutionMode::Compare);
     let result = ExecutionPlanner::build(command);
     assert!(result.is_err());
+  }
+
+  #[test]
+  fn test_build_compare_plan_includes_exit_policy() {
+    let actual_dir = tempdir().unwrap();
+    let expected_dir = tempdir().unwrap();
+
+    let command = CliCommand {
+      mode: ExecutionMode::Compare,
+      actual_dir: actual_dir.path().to_path_buf(),
+      expected_dir: expected_dir.path().to_path_buf(),
+      diff_dir: None,
+      json_output: None,
+      html_output: None,
+      json_input: None,
+      concurrency: Some(2),
+      log_level: LogLevel::Default,
+      exit_policy: ExitPolicyCli {
+        ignore_change: true,
+        extended_errors: true,
+      },
+      threshold_policy: ThresholdPolicyCli::default(),
+    };
+
+    let plan = ExecutionPlanner::build(command).unwrap();
+
+    match plan {
+      ExecutionPlan::Compare(plan) => {
+        assert!(plan.exit_policy.ignore_change);
+        assert!(plan.exit_policy.extended_errors);
+      }
+      _ => panic!("expected compare plan"),
+    }
   }
 }
